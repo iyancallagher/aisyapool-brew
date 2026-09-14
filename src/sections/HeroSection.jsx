@@ -22,7 +22,7 @@ export default function HeroSection() {
         <div style={{
           position: 'absolute',
           inset: 0,
-          background: 'linear-gradient(to bottom, rgba(43,38,34,0.2) 0%, rgba(43,38,34,0.1) 40%, rgba(43,38,34,0.7) 100%)',
+          background: 'linear-gradient(to bottom, rgba(43,38,34,0.3) 0%, rgba(43,38,34,0.2) 40%, rgba(43,38,34,0.8) 100%)',
         }} />
         <div style={{
           position: 'absolute',
@@ -37,74 +37,124 @@ export default function HeroSection() {
       </div>
 
       {/* Content */}
-      <div className="container" style={{
+      <div className="container hero-container" style={{
         position: 'relative',
         zIndex: 10,
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'flex-end',
-        paddingBottom: 72,
       }}>
         {/* Tagline */}
         <p className={loaded ? 'animate-fadein-up' : ''} style={{
           animationDelay: '0.1s',
-          fontSize: 13,
+          fontSize: 12,
           fontWeight: 600,
-          letterSpacing: '3px',
+          letterSpacing: '2px',
           textTransform: 'uppercase',
-          color: 'rgba(255,255,255,0.75)',
-          marginBottom: 12,
+          color: 'rgba(255,255,255,0.8)',
+          marginBottom: 10,
         }}>
           {venue.tagline}
         </p>
 
         {/* Venue name */}
         <h1
-          className={loaded ? 'animate-fadein-up' : ''}
+          className={`hero-title ${loaded ? 'animate-fadein-up' : ''}`}
           style={{
             animationDelay: '0.2s',
             fontFamily: 'var(--font-display)',
-            fontSize: 'clamp(40px, 8vw, 80px)',
             fontWeight: 700,
             color: '#fff',
-            lineHeight: 1.05,
-            marginBottom: 16,
-            textShadow: '0 2px 16px rgba(43,38,34,0.3)',
+            lineHeight: 1.1,
+            marginBottom: 14,
+            textShadow: '0 2px 16px rgba(43,38,34,0.4)',
           }}
         >
           {venue.name}
         </h1>
 
         {/* Sub-description */}
-        <p className={loaded ? 'animate-fadein-up' : ''} style={{
+        <p className={`hero-desc ${loaded ? 'animate-fadein-up' : ''}`} style={{
           animationDelay: '0.3s',
-          fontSize: 18,
           color: 'rgba(255,255,255,0.85)',
-          marginBottom: 36,
           maxWidth: 480,
-          lineHeight: 1.6,
+          lineHeight: 1.5,
         }}>
           Nikmati kopi premium & kuliner lezat sambil bersantai di tepi kolam tropis kami. Satu tempat, dua pengalaman.
         </p>
 
         {/* CTA Buttons */}
-        <div className={loaded ? 'animate-fadein-up' : ''} style={{ animationDelay: '0.4s', display: 'flex', gap: 14, flexWrap: 'wrap' }}>
-          <a href="#menu" className="btn btn-primary" id="hero-cta-menu" style={{ fontSize: 16 }}>
+        <div className={`hero-cta-group ${loaded ? 'animate-fadein-up' : ''}`} style={{ animationDelay: '0.4s', display: 'flex', gap: 12 }}>
+          <a href="#menu" className="btn btn-primary hero-btn" id="hero-cta-menu">
             <Coffee size={18} /> Lihat Menu
           </a>
-          <a href="#kolam" className="btn btn-ghost-white" id="hero-cta-pool" style={{ fontSize: 16 }}>
+          <a href="#kolam" className="btn btn-ghost-white hero-btn" id="hero-cta-pool">
             <Waves size={18} /> Info Kolam
           </a>
         </div>
 
         {/* Scroll indicator */}
-        <div style={{ marginTop: 48, display: 'flex', alignItems: 'center', gap: 10, color: 'rgba(255,255,255,0.5)', fontSize: 12 }}>
-          <div style={{ width: 1, height: 40, background: 'rgba(255,255,255,0.3)' }} />
+        <div className="hero-scroll" style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'rgba(255,255,255,0.6)', fontSize: 12 }}>
+          <div style={{ width: 1, height: 28, background: 'rgba(255,255,255,0.3)' }} />
           <ChevronDown size={14} />
           <span>Scroll untuk jelajahi</span>
         </div>
       </div>
+
+      {/* Style khusus penyesuaian Mobile */}
+      <style>{`
+        /* Style Default Desktop */
+        .hero-container {
+          padding-bottom: 56px;
+        }
+        .hero-title {
+          font-size: clamp(40px, 8vw, 80px);
+        }
+        .hero-desc {
+          font-size: 18px;
+          margin-bottom: 32px;
+        }
+        .hero-cta-group {
+          margin-bottom: 0;
+        }
+        .hero-btn {
+          font-size: 16px;
+          padding: 12px 24px;
+        }
+        .hero-scroll {
+          margin-top: 40px;
+        }
+
+        /* Responsive Mobile (HP) */
+        @media (max-width: 640px) {
+          .hero-container {
+            padding-bottom: 32px !important;
+          }
+          .hero-title {
+            font-size: 34px !important;
+            margin-bottom: 10px !important;
+          }
+          .hero-desc {
+            font-size: 14px !important;
+            margin-bottom: 24px !important;
+          }
+          .hero-cta-group {
+            flex-direction: column !important;
+            width: 100% !important;
+            gap: 10px !important;
+          }
+          .hero-btn {
+            width: 100% !important;
+            justify-content: center !important;
+            font-size: 14px !important;
+            padding: 10px 16px !important;
+          }
+          .hero-scroll {
+            margin-top: 24px !important;
+          }
+        }
+      `}</style>
     </section>
   );
 }

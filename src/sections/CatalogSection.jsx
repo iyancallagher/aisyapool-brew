@@ -62,11 +62,7 @@ export default function CatalogSection() {
         </div>
 
         {filtered.length > 0 ? (
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
-            gap: 20,
-          }}>
+          <div className="menu-cards-grid">
             {filtered.map((item, i) => (
               <div key={item.id} style={{ animation: `fadeInUp 0.4s ${Math.min(i * 0.05, 0.4)}s ease both` }}>
                 <MenuCard item={item} onClick={() => setSelectedItem(item)} />
@@ -81,6 +77,23 @@ export default function CatalogSection() {
       {selectedItem && (
         <MenuDetailModal item={selectedItem} onClose={() => setSelectedItem(null)} />
       )}
+
+      {/* Style CSS-in-JS khusus untuk Responsif 2 Kolom di Mobile */}
+      <style>{`
+        .menu-cards-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+          gap: 20px;
+        }
+
+        /* Khusus layar HP/Mobile (640px ke bawah): paksa 2 kolom sejajar & rapatkan gap */
+        @media (max-width: 640px) {
+          .menu-cards-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 10px !important;
+          }
+        }
+      `}</style>
     </section>
   );
 }

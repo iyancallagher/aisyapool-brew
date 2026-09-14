@@ -1,5 +1,5 @@
 import { Coffee, GlassWater, UtensilsCrossed, Cookie, Waves } from 'lucide-react';
-import { categories } from '../../data/venue';
+import { categories } from '../../data/menu'; // Memanggil categories dari file menu.js
 
 const catIcons = {
   'coffee':       <Coffee size={11} />,
@@ -32,7 +32,7 @@ export default function MenuCard({ item, onClick }) {
       onKeyDown={e => e.key === 'Enter' && onClick()}
       aria-label={`${item.name} - ${formatPrice(item.price)}`}
     >
-      {/* Image — Ratio lebih ringkas (4:3) di mobile */}
+      {/* Image — Rasio 4:3 di mobile agar ringkas & hemat tempat */}
       <div className="card-image-wrapper" style={{ position: 'relative', overflow: 'hidden' }}>
         <img
           src={item.image}
@@ -49,7 +49,7 @@ export default function MenuCard({ item, onClick }) {
           onMouseEnter={e => e.target.style.transform = 'scale(1.06)'}
           onMouseLeave={e => e.target.style.transform = 'scale(1)'}
         />
-        {/* Category accent dot */}
+        {/* Accent Dot Kategori */}
         <div style={{
           position: 'absolute',
           top: 8,
@@ -65,7 +65,7 @@ export default function MenuCard({ item, onClick }) {
       {/* Content */}
       <div className="card-content" style={{ padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', flex: 1, justifyContent: 'space-between' }}>
         <div>
-          {/* Category label */}
+          {/* Label Kategori */}
           <div style={{
             fontSize: 10,
             fontWeight: 600,
@@ -81,7 +81,7 @@ export default function MenuCard({ item, onClick }) {
             {cat?.label}
           </div>
 
-          {/* Name */}
+          {/* Nama Menu */}
           <h3 className="card-title" style={{
             fontFamily: 'var(--font-body)',
             fontWeight: 700,
@@ -97,7 +97,7 @@ export default function MenuCard({ item, onClick }) {
             {item.name}
           </h3>
 
-          {/* Description — Sembunyikan deskripsi di layar HP kecil agar tidak makan tempat */}
+          {/* Deskripsi Singkat */}
           <p className="card-desc" style={{
             fontSize: 11,
             color: 'var(--color-warm-grey)',
@@ -112,27 +112,27 @@ export default function MenuCard({ item, onClick }) {
           </p>
         </div>
 
-        {/* Price */}
+        {/* Harga */}
         <span className="price" style={{ fontSize: 13, fontWeight: 700, marginTop: 'auto' }}>
           {formatPrice(item.price)}
         </span>
       </div>
 
-      {/* Responsive Styles khusus Mobile */}
+      {/* Style Penyesuaian Responsif */}
       <style>{`
         .card-image-wrapper {
-          padding-bottom: 75%; /* Aspek rasio 4:3 di mobile agar ringkas */
+          padding-bottom: 75%; /* Aspek rasio 4:3 di HP */
         }
         
         @media (min-width: 640px) {
           .card-image-wrapper {
-            padding-bottom: 100%; /* Aspek rasio 1:1 di desktop */
+            padding-bottom: 100%; /* Aspek rasio 1:1 di Desktop */
           }
         }
 
         @media (max-width: 480px) {
           .card-desc {
-            display: none !important; /* Menyembunyikan deskripsi di mobile agar kartu sangat pendek */
+            display: none !important; /* Menyembunyikan deskripsi di HP agar kartu tidak terlalu tinggi */
           }
           .card-content {
             padding: 8px 10px 10px !important;

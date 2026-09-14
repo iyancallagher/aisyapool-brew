@@ -44,13 +44,16 @@ export default function TopBar() {
               transition: 'transform 0.3s ease',
             }}
           />
-          <span style={{
-            fontFamily: 'var(--font-display)',
-            fontWeight: 700,
-            fontSize: 24,
-            color: scrolled || mobileMenuOpen ? 'var(--color-espresso)' : '#fff',
-            transition: 'color 0.3s ease',
-          }}>
+          <span 
+            className="brand-title"
+            style={{
+              fontFamily: 'var(--font-display)',
+              fontWeight: 700,
+              fontSize: 24,
+              color: scrolled || mobileMenuOpen ? 'var(--color-espresso)' : '#fff',
+              transition: 'color 0.3s ease',
+            }}
+          >
             {venue.name}
           </span>
         </a>
@@ -101,12 +104,25 @@ export default function TopBar() {
           style={{
             display: 'flex',
             flexDirection: 'column',
-            gap: 16,
-            padding: '20px 0 12px',
-            borderTop: '1px solid var(--color-hairline, rgba(0,0,0,0.05))',
+            gap: 12,
+            padding: '16px 0 12px',
+            borderTop: '1px solid var(--color-hairline, rgba(0,0,0,0.08))',
             marginTop: 12,
           }}
         >
+          {/* Header Nama Venue di dalam Burger */}
+          <div style={{
+            fontFamily: 'var(--font-display)',
+            fontWeight: 700,
+            fontSize: 20,
+            color: 'var(--color-espresso)',
+            paddingBottom: 8,
+            borderBottom: '1px dashed var(--color-hairline, rgba(0,0,0,0.1))',
+            marginBottom: 4,
+          }}>
+            {venue.name}
+          </div>
+
           {['Menu', 'Kolam', 'Lokasi', 'Galeri'].map((item) => (
             <a
               key={item}
@@ -126,7 +142,7 @@ export default function TopBar() {
         </nav>
       )}
 
-      {/* Responsive Styles (CSS-in-JS Lightweight Media Query) */}
+      {/* Responsive Styles */}
       <style>{`
         @media (max-width: 768px) {
           .desktop-nav {
@@ -134,6 +150,9 @@ export default function TopBar() {
           }
           .mobile-hamburger-btn {
             display: block !important;
+          }
+          .brand-title {
+            display: none !important; /* Sembunyikan nama di bar utama pada tampilan mobile */
           }
         }
       `}</style>

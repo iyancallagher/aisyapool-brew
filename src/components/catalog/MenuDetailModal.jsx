@@ -17,6 +17,9 @@ const catIcons = {
 export default function MenuDetailModal({ item, onClose }) {
   const cat = categories.find(c => c.id === item.category);
   const accentColor = cat?.color || '#4A2E20';
+  const imageSrc = item.image_url || item.image;
+  const allergens = Array.isArray(item.allergens) ? item.allergens : [];
+  const isAvailable = item.is_available !== false;
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';
@@ -49,12 +52,32 @@ export default function MenuDetailModal({ item, onClose }) {
         }}
       >
         {/* Image */}
-        <div style={{ position: 'relative', paddingBottom: '62%', overflow: 'hidden', borderRadius: '24px 24px 0 0' }}>
-          <img
-            src={item.image}
-            alt={item.name}
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
-          />
+        <div style={{ position: 'relative', paddingBottom: '62%', overflow: 'hidden', borderRadius: '24px 24px 0 0', background: 'var(--color-off-white)' }}>
+          {imageSrc ? (
+            <img
+              src={imageSrc}
+              alt={item.name}
+              style={{
+                position: 'absolute',
+                inset: 0,
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                filter: isAvailable ? 'none' : 'grayscale(45%)',
+              }}
+            />
+          ) : (
+            <div style={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'var(--color-warm-grey)',
+            }}>
+              <UtensilsCrossed size={42} />
+            </div>
+          )}
           {/* Close button */}
           <button
             id="modal-close"
@@ -84,12 +107,28 @@ export default function MenuDetailModal({ item, onClose }) {
 
         {/* Content */}
         <div style={{ padding: '24px 24px 32px' }}>
-          {/* Category */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-            <span style={{ color: accentColor }}>{catIcons[item.category]}</span>
-            <span style={{ fontSize: 12, fontWeight: 600, color: accentColor, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              {cat?.label}
-            </span>
+          {/* Category + availability */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ color: accentColor }}>{catIcons[item.category]}</span>
+              <span style={{ fontSize: 12, fontWeight: 600, color: accentColor, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                {cat?.label}
+              </span>
+            </div>
+            {!isAvailable && (
+              <span style={{
+                background: 'var(--color-charcoal)',
+                color: '#fff',
+                fontSize: 11,
+                fontWeight: 700,
+                padding: '3px 10px',
+                borderRadius: 20,
+                textTransform: 'uppercase',
+                letterSpacing: '0.5px',
+              }}>
+                Habis
+              </span>
+            )}
           </div>
 
           {/* Name */}
@@ -116,7 +155,7 @@ export default function MenuDetailModal({ item, onClose }) {
           }}>{item.description}</p>
 
           {/* Allergens (if any) */}
-          {item.allergens.length > 0 && (
+          {allergens.length > 0 && (
             <div style={{
               background: 'var(--color-off-white)',
               borderRadius: 12,
@@ -136,7 +175,7 @@ export default function MenuDetailModal({ item, onClose }) {
                 <AlertTriangle size={13} color="var(--color-chili)" /> Mengandung Alergen
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                {item.allergens.map(a => (
+                {allergens.map(a => (
                   <span key={a} style={{
                     display: 'flex',
                     alignItems: 'center',

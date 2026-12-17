@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { MessageCircle } from 'lucide-react';
-import { venue } from '../../data/venue';
+import { useWhatsappContacts } from '../../hooks/usePublicContent';
 
 export default function FloatingWhatsApp() {
+  const { items: contacts, isLoading } = useWhatsappContacts();
   const [bouncing, setBouncing] = useState(false);
   const [showTooltip, setShowTooltip] = useState(false);
   const timerRef = useRef(null);
@@ -25,8 +26,10 @@ export default function FloatingWhatsApp() {
     };
   }, []);
 
-  const { number, message } = venue.whatsapp.cs;
-  const waUrl = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  const csContact = contacts.find((c) => c.contact_key === 'cs') || contacts[0];
+  if (isLoading || !csContact) return null;
+
+  const waUrl = `https://wa.me/${csContact.phone_number}?text=${encodeURIComponent(csContact.default_message || '')}`;
 
   return (
     <a

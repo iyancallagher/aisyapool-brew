@@ -1,20 +1,22 @@
-import { TreePalm, MessageCircle, Camera, Music, UtensilsCrossed, Waves } from 'lucide-react';
-import { venue } from '../data/venue';
+import { createElement } from 'react';
+import { TreePalm, MessageCircle, UtensilsCrossed } from 'lucide-react';
+import { useCtaFeatures, useSiteSections, useWhatsappContacts } from '../hooks/usePublicContent';
+import { getLucideIcon } from '../shared/iconMap';
 
-const waContacts = [
-  { key: 'cs',       Icon: MessageCircle, bg: '#25D366' },
-  { key: 'catering', Icon: UtensilsCrossed, bg: '#C0603B' },
-  { key: 'event',    Icon: Waves,           bg: '#4A2E20' },
-];
-
-const features = [
-  { Icon: UtensilsCrossed, label: 'Katering Premium', desc: 'Menu lengkap & variatif' },
-  { Icon: Waves,           label: 'Pool Party',        desc: 'Sewa venue eksklusif' },
-  { Icon: Camera,          label: 'Foto Venue Gratis', desc: 'Pre-wedding & gathering' },
-  { Icon: Music,           label: 'Hiburan Live',      desc: 'Musik akustik tersedia' },
-];
+const waBgColors = {
+  cs: '#25D366',
+  catering: '#C0603B',
+  event: '#4A2E20',
+};
 
 export default function CTASection() {
+  const { sectionsMap, isSectionVisible } = useSiteSections();
+  const { items: contacts } = useWhatsappContacts();
+  const { items: features } = useCtaFeatures();
+
+  const section = sectionsMap.cta;
+  if (!isSectionVisible('cta')) return null;
+
   return (
     <section style={{
       background: 'var(--color-espresso)',
@@ -64,73 +66,81 @@ export default function CTASection() {
             marginBottom: 12,
             lineHeight: 1.2,
           }}>
-            Rayakan Momen Spesial<br />
-            <span style={{ color: 'var(--color-gold)' }}>Bersama Kami</span>
+            {section?.title || 'Rayakan Momen Spesial Bersama Kami'}
           </h2>
-          <p style={{
-            fontSize: 17,
-            color: 'rgba(255,255,255,0.7)',
-            maxWidth: 480,
-            margin: '0 auto 40px',
-            lineHeight: 1.7,
-          }}>
-            Dari arisan keluarga, corporate gathering, hingga pesta ulang tahun — kami siap menjadi tuan rumah acara impian Anda dengan layanan katering dan venue kelas premium.
-          </p>
+          {section?.subtitle && (
+            <p style={{
+              fontSize: 17,
+              color: 'rgba(255,255,255,0.7)',
+              maxWidth: 480,
+              margin: '0 auto 40px',
+              lineHeight: 1.7,
+            }}>
+              {section.subtitle}
+            </p>
+          )}
 
-          {/* 3 WA buttons */}
-          <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
-            {waContacts.map(({ key, Icon, bg }) => {
-              const contact = venue.whatsapp[key];
-              const waUrl = `https://wa.me/${contact.number}?text=${encodeURIComponent(contact.message)}`;
-              return (
-                <a
-                  key={key}
-                  id={`cta-wa-${key}`}
-                  href={waUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn"
-                  style={{
-                    background: bg,
-                    color: '#fff',
-                    boxShadow: `0 4px 20px ${bg}44`,
-                    fontSize: 14,
-                    padding: '13px 24px',
-                  }}
-                >
-                  <Icon size={16} /> {contact.label}
-                </a>
-              );
-            })}
-          </div>
+          {/* WA buttons */}
+          {contacts.length > 0 && (
+            <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
+              {contacts.map((contact) => {
+                const bg = waBgColors[contact.contact_key] || '#1E7F82';
+                const waUrl = `https://wa.me/${contact.phone_number}?text=${encodeURIComponent(contact.default_message || '')}`;
+                return (
+                  <a
+                    key={contact.id}
+                    id={`cta-wa-${contact.contact_key}`}
+                    href={waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn"
+                    style={{
+                      background: bg,
+                      color: '#fff',
+                      boxShadow: '0 4px 20px rgba(0,0,0,0.22)',
+                      fontSize: 14,
+                      padding: '13px 24px',
+                    }}
+                  >
+                    {createElement(getLucideIcon(contact.icon_key, MessageCircle), { size: 16 })}
+                    {contact.label}
+                  </a>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Features row */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: 24,
-          borderTop: '1px solid rgba(255,255,255,0.1)',
-          paddingTop: 40,
-        }}>
-          {features.map(({ Icon, label, desc }) => (
-            <div key={label} style={{ textAlign: 'center' }}>
-              <div style={{
-                display: 'flex', justifyContent: 'center', marginBottom: 12,
-              }}>
+        {features.length > 0 && (
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+            gap: 24,
+            borderTop: '1px solid rgba(255,255,255,0.1)',
+            paddingTop: 40,
+          }}>
+            {features.map((f) => (
+              <div key={f.id} style={{ textAlign: 'center' }}>
                 <div style={{
-                  width: 48, height: 48, borderRadius: '50%',
-                  background: 'rgba(255,255,255,0.08)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  display: 'flex', justifyContent: 'center', marginBottom: 12,
                 }}>
-                  <Icon size={22} color="var(--color-gold)" />
+                  <div style={{
+                    width: 48, height: 48, borderRadius: '50%',
+                    background: 'rgba(255,255,255,0.08)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  }}>
+                    {createElement(getLucideIcon(f.icon_key, UtensilsCrossed), { size: 22, color: 'var(--color-gold)' })}
+                  </div>
                 </div>
+                <div style={{ fontWeight: 700, fontSize: 15, color: '#fff', marginBottom: 4 }}>{f.label}</div>
+                {f.description && (
+                  <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.55)' }}>{f.description}</div>
+                )}
               </div>
-              <div style={{ fontWeight: 700, fontSize: 15, color: '#fff', marginBottom: 4 }}>{label}</div>
-              <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.55)' }}>{desc}</div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

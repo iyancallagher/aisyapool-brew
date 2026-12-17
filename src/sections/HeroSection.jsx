@@ -1,21 +1,20 @@
-import { useState, useEffect } from 'react';
 import { Coffee, Waves, ChevronDown } from 'lucide-react';
-import { venue } from '../data/venue';
+import { useSiteSettings, useVisibleSections } from '../hooks/usePublicContent';
 
 export default function HeroSection() {
-  const [loaded, setLoaded] = useState(false);
+  const { settings } = useSiteSettings();
+  const visibleSections = useVisibleSections();
 
-  useEffect(() => {
-    setLoaded(true);
-  }, []);
+  const heroImage = settings.hero_image_url || '/hero.webp';
+  const heroAlt = settings.hero_image_alt || 'Suasana Aisya Pool Café & Kolam Renang';
 
   return (
     <section id="home" style={{ position: 'relative', minHeight: '100vh', overflow: 'hidden' }}>
       {/* Hero background image */}
       <div style={{ position: 'absolute', inset: 0 }}>
         <img
-          src="/hero.webp"
-          alt="Suasana Aisya Pool Café & Kolam Renang"
+          src={heroImage}
+          alt={heroAlt}
           className="animate-hero-scale"
           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
         />
@@ -46,21 +45,23 @@ export default function HeroSection() {
         justifyContent: 'flex-end',
       }}>
         {/* Tagline */}
-        <p className={loaded ? 'animate-fadein-up' : ''} style={{
-          animationDelay: '0.1s',
-          fontSize: 12,
-          fontWeight: 600,
-          letterSpacing: '2px',
-          textTransform: 'uppercase',
-          color: 'rgba(255,255,255,0.8)',
-          marginBottom: 10,
-        }}>
-          {venue.tagline}
-        </p>
+        {settings.tagline && (
+          <p className="animate-fadein-up" style={{
+            animationDelay: '0.1s',
+            fontSize: 12,
+            fontWeight: 600,
+            letterSpacing: '2px',
+            textTransform: 'uppercase',
+            color: 'rgba(255,255,255,0.8)',
+            marginBottom: 10,
+          }}>
+            {settings.tagline}
+          </p>
+        )}
 
         {/* Venue name */}
         <h1
-          className={`hero-title ${loaded ? 'animate-fadein-up' : ''}`}
+          className="hero-title animate-fadein-up"
           style={{
             animationDelay: '0.2s',
             fontFamily: 'var(--font-display)',
@@ -71,27 +72,33 @@ export default function HeroSection() {
             textShadow: '0 2px 16px rgba(43,38,34,0.4)',
           }}
         >
-          {venue.name}
+          {settings.venue_name}
         </h1>
 
         {/* Sub-description */}
-        <p className={`hero-desc ${loaded ? 'animate-fadein-up' : ''}`} style={{
-          animationDelay: '0.3s',
-          color: 'rgba(255,255,255,0.85)',
-          maxWidth: 480,
-          lineHeight: 1.5,
-        }}>
-          Nikmati kopi premium & kuliner lezat sambil bersantai di tepi kolam tropis kami. Satu tempat, dua pengalaman.
-        </p>
+        {settings.hero_description && (
+          <p className="hero-desc animate-fadein-up" style={{
+            animationDelay: '0.3s',
+            color: 'rgba(255,255,255,0.85)',
+            maxWidth: 480,
+            lineHeight: 1.5,
+          }}>
+            {settings.hero_description}
+          </p>
+        )}
 
         {/* CTA Buttons */}
-        <div className={`hero-cta-group ${loaded ? 'animate-fadein-up' : ''}`} style={{ animationDelay: '0.4s', display: 'flex', gap: 12 }}>
-          <a href="#menu" className="btn btn-primary hero-btn" id="hero-cta-menu">
-            <Coffee size={18} /> Lihat Menu
-          </a>
-          <a href="#kolam" className="btn btn-ghost-white hero-btn" id="hero-cta-pool">
-            <Waves size={18} /> Info Kolam
-          </a>
+        <div className="hero-cta-group animate-fadein-up" style={{ animationDelay: '0.4s', display: 'flex', gap: 12 }}>
+          {visibleSections.catalog && (
+            <a href="#menu" className="btn btn-primary hero-btn" id="hero-cta-menu">
+              <Coffee size={18} /> Lihat Menu
+            </a>
+          )}
+          {visibleSections.pool && (
+            <a href="#kolam" className="btn btn-ghost-white hero-btn" id="hero-cta-pool">
+              <Waves size={18} /> Info Kolam
+            </a>
+          )}
         </div>
 
         {/* Scroll indicator */}
@@ -104,7 +111,6 @@ export default function HeroSection() {
 
       {/* Style khusus penyesuaian Mobile */}
       <style>{`
-        /* Style Default Desktop */
         .hero-container {
           padding-bottom: 56px;
         }
@@ -126,7 +132,6 @@ export default function HeroSection() {
           margin-top: 40px;
         }
 
-        /* Responsive Mobile (HP) */
         @media (max-width: 640px) {
           .hero-container {
             padding-bottom: 32px !important;

@@ -1,71 +1,95 @@
 import { useState } from 'react';
 import { Camera, X } from 'lucide-react';
-import { galleryImages } from '../data/venue';
-
-const preview = galleryImages.slice(0, 5);
+import { useGalleryImages, useSiteSections } from '../hooks/usePublicContent';
 
 export default function GalleryPreviewSection() {
+  const { items, isLoading } = useGalleryImages();
+  const { sectionsMap, isSectionVisible } = useSiteSections();
   const [activeImage, setActiveImage] = useState(null);
+
+  const section = sectionsMap.gallery;
+  const visible = isSectionVisible('gallery') && (isLoading || items.length > 0);
+  if (!visible) return null;
+
+  const preview = items.slice(0, 5);
 
   return (
     <section id="galeri" style={{ padding: '56px 0' }}>
       <div className="container" style={{ maxWidth: 1080 }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
-          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-teal)', textTransform: 'uppercase', letterSpacing: '2px', marginBottom: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-            <Camera size={12} /> Galeri
-          </div>
+          {section?.badge_text && (
+            <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-teal)', textTransform: 'uppercase', letterSpacing: '2px', marginBottom: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+              <Camera size={12} /> {section.badge_text}
+            </div>
+          )}
           <h2 className="section-title" style={{ textAlign: 'center', fontSize: 'clamp(24px, 4vw, 34px)' }}>
-            Lihat Keindahan Aisya Pool & Café
+            {section?.title || 'Lihat Keindahan Aisya Pool & Café'}
           </h2>
-          <p className="section-subtitle" style={{ textAlign: 'center', maxWidth: 420, margin: '6px auto 0', fontSize: 14 }}>
-            Suasana tropis yang menenangkan, di mana kopi dan kolam menyatu.
-          </p>
+          {section?.subtitle && (
+            <p className="section-subtitle" style={{ textAlign: 'center', maxWidth: 420, margin: '6px auto 0', fontSize: 14 }}>
+              {section.subtitle}
+            </p>
+          )}
         </div>
 
         {/* Bento Grid Opsi A */}
-        <div className="bento-grid-a">
-          {preview.map((img, index) => (
-            <div
-              key={img.id}
-              className={`bento-item bento-a-${index + 1}`}
-              onClick={() => setActiveImage(img)}
-              style={{
-                borderRadius: 'var(--radius-card)',
-                overflow: 'hidden',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
-                cursor: 'pointer',
-              }}
-            >
-              <img
-                src={img.src}
-                alt={img.alt}
-                loading="lazy"
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                  transition: 'transform 0.4s ease',
-                  display: 'block',
-                }}
-                onMouseEnter={e => e.target.style.transform = 'scale(1.05)'}
-                onMouseLeave={e => e.target.style.transform = 'scale(1)'}
+        {isLoading ? (
+          <div className="bento-grid-a">
+            {Array.from({ length: 5 }).map((_, index) => (
+              <div
+                key={index}
+                className={`skeleton bento-item bento-a-${index + 1}`}
+                style={{ borderRadius: 'var(--radius-card)' }}
               />
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div className="bento-grid-a">
+            {preview.map((img, index) => (
+              <div
+                key={img.id}
+                className={`bento-item bento-a-${index + 1}`}
+                onClick={() => setActiveImage(img)}
+                style={{
+                  borderRadius: 'var(--radius-card)',
+                  overflow: 'hidden',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+                  cursor: 'pointer',
+                }}
+              >
+                <img
+                  src={img.image_url}
+                  alt={img.alt_text || 'Galeri Aisya Pool'}
+                  loading="lazy"
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    transition: 'transform 0.4s ease',
+                    display: 'block',
+                  }}
+                  onMouseEnter={e => e.target.style.transform = 'scale(1.05)'}
+                  onMouseLeave={e => e.target.style.transform = 'scale(1)'}
+                />
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* CTA Button */}
-        <div style={{ textAlign: 'center', marginTop: 32 }}>
-          <a
-            href="#galeri-full"
-            id="see-full-gallery"
-            className="btn btn-outline"
-            style={{ fontSize: 14, padding: '10px 22px', display: 'inline-flex', alignItems: 'center', gap: 8 }}
-          >
-            <Camera size={16} /> Lihat Galeri Lengkap
-          </a>
-        </div>
+        {(section?.cta_label || items.length > 0) && section?.cta_label && (
+          <div style={{ textAlign: 'center', marginTop: 32 }}>
+            <a
+              href="#galeri-full"
+              id="see-full-gallery"
+              className="btn btn-outline"
+              style={{ fontSize: 14, padding: '10px 22px', display: 'inline-flex', alignItems: 'center', gap: 8 }}
+            >
+              <Camera size={16} /> {section.cta_label}
+            </a>
+          </div>
+        )}
       </div>
 
       {/* Lightbox Modal ketika Gambar Diklik */}
@@ -122,8 +146,8 @@ export default function GalleryPreviewSection() {
             }}
           >
             <img
-              src={activeImage.src}
-              alt={activeImage.alt}
+              src={activeImage.image_url}
+              alt={activeImage.alt_text || 'Galeri Aisya Pool'}
               style={{
                 maxWidth: '100%',
                 maxHeight: '80vh',
@@ -132,9 +156,9 @@ export default function GalleryPreviewSection() {
                 boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
               }}
             />
-            {activeImage.alt && (
+            {(activeImage.caption || activeImage.alt_text) && (
               <p style={{ color: 'rgba(255, 255, 255, 0.9)', marginTop: 12, fontSize: 14, fontWeight: 500 }}>
-                {activeImage.alt}
+                {activeImage.caption || activeImage.alt_text}
               </p>
             )}
           </div>

@@ -1,23 +1,28 @@
 import { useState, useRef } from 'react';
 import { UtensilsCrossed } from 'lucide-react';
-import menuItems from '../data/menu';
+import { useMenus, useSiteSections } from '../hooks/usePublicContent';
 import MenuCard from '../components/catalog/MenuCard';
 import MenuDetailModal from '../components/catalog/MenuDetailModal';
 import StickyCategoryNav from '../components/layout/StickyCategoryNav';
 import FloatingFilterBar from '../components/layout/FloatingFilterBar';
 
 export default function CatalogSection() {
+  const { items: menuItems, isLoading } = useMenus();
+  const { sectionsMap, isSectionVisible } = useSiteSections();
   const [activeCategory, setActiveCategory] = useState('all');
   const [search, setSearch]               = useState('');
   const [selectedItem, setSelectedItem]   = useState(null);
   const sectionRef = useRef(null);
 
-  // Filter: category + search only
+  const section = sectionsMap.catalog;
+  const visible = isSectionVisible('catalog') && (isLoading || menuItems.length > 0);
+  if (!visible) return null;
+
   const filtered = menuItems.filter(item => {
     const matchCat    = activeCategory === 'all' || item.category === activeCategory;
     const matchSearch = !search ||
       item.name.toLowerCase().includes(search.toLowerCase()) ||
-      item.description.toLowerCase().includes(search.toLowerCase());
+      (item.description || '').toLowerCase().includes(search.toLowerCase());
     return matchCat && matchSearch;
   });
 
@@ -26,17 +31,23 @@ export default function CatalogSection() {
       {/* Section header */}
       <div className="container" style={{ paddingTop: 64, paddingBottom: 32 }}>
         <div style={{ textAlign: 'center' }}>
-          <div style={{
-            fontSize: 12, fontWeight: 600, color: 'var(--color-terracotta)',
-            textTransform: 'uppercase', letterSpacing: '2px', marginBottom: 6,
-            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-          }}>
-            <UtensilsCrossed size={13} /> E-Catalog
-          </div>
-          <h2 className="section-title" style={{ textAlign: 'center' }}>Menu Kami</h2>
-          <p className="section-subtitle" style={{ textAlign: 'center', maxWidth: 400, margin: '8px auto 0' }}>
-            Dari kopi spesialti hingga hidangan poolside — semuanya dibuat dengan cinta.
-          </p>
+          {section?.badge_text && (
+            <div style={{
+              fontSize: 12, fontWeight: 600, color: 'var(--color-terracotta)',
+              textTransform: 'uppercase', letterSpacing: '2px', marginBottom: 6,
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+            }}>
+              <UtensilsCrossed size={13} /> {section.badge_text}
+            </div>
+          )}
+          <h2 className="section-title" style={{ textAlign: 'center' }}>
+            {section?.title || 'Menu Kami'}
+          </h2>
+          {section?.subtitle && (
+            <p className="section-subtitle" style={{ textAlign: 'center', maxWidth: 400, margin: '8px auto 0' }}>
+              {section.subtitle}
+            </p>
+          )}
         </div>
       </div>
 
@@ -56,12 +67,27 @@ export default function CatalogSection() {
       {/* Results */}
       <div className="container" style={{ paddingTop: 32 }}>
         <div style={{ marginBottom: 20, fontSize: 14, color: 'var(--color-warm-grey)' }}>
-          {filtered.length > 0
-            ? `Menampilkan ${filtered.length} dari ${menuItems.length} menu`
-            : ''}
+          {isLoading
+            ? 'Memuat daftar menu...'
+            : filtered.length > 0
+              ? `Menampilkan ${filtered.length} dari ${menuItems.length} menu`
+              : ''}
         </div>
 
-        {filtered.length > 0 ? (
+        {isLoading ? (
+          <div className="menu-cards-grid">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="card" style={{ overflow: 'hidden' }}>
+                <div className="skeleton" style={{ paddingBottom: '75%', borderRadius: 0 }} />
+                <div style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  <div className="skeleton" style={{ height: 10, width: 64 }} />
+                  <div className="skeleton" style={{ height: 16, width: '80%' }} />
+                  <div className="skeleton" style={{ height: 14, width: 72 }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : filtered.length > 0 ? (
           <div className="menu-cards-grid">
             {filtered.map((item, i) => (
               <div key={item.id} style={{ animation: `fadeInUp 0.4s ${Math.min(i * 0.05, 0.4)}s ease both` }}>

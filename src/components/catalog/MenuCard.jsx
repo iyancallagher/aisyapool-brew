@@ -1,9 +1,9 @@
 import { Coffee, GlassWater, UtensilsCrossed, Cookie, Waves } from 'lucide-react';
-import { categories } from '../../data/menu'; // Memanggil categories dari file menu.js
+import { categories } from '../../data/menu';
 
 const catIcons = {
-  'coffee':       <Coffee size={11} />,
-  'non-coffee':   <GlassWater size={11} />,
+  'coffee':      <Coffee size={11} />,
+  'non-coffee':  <GlassWater size={11} />,
   'main-course': <UtensilsCrossed size={11} />,
   'snacks':      <Cookie size={11} />,
   'poolside':    <Waves size={11} />,
@@ -12,6 +12,9 @@ const catIcons = {
 export default function MenuCard({ item, onClick }) {
   const cat = categories.find(c => c.id === item.category);
   const accentColor = cat?.color || '#4A2E20';
+  const imageSrc = item.image_url || item.image;
+  const descShort = item.desc_short ?? item.descShort ?? '';
+  const isAvailable = item.is_available !== false;
 
   return (
     <article
@@ -26,29 +29,44 @@ export default function MenuCard({ item, onClick }) {
         height: '100%',
         borderRadius: 'calc(var(--radius-card) * 0.8)',
         overflow: 'hidden',
+        opacity: isAvailable ? 1 : 0.78,
       }}
       role="button"
       tabIndex={0}
       onKeyDown={e => e.key === 'Enter' && onClick()}
-      aria-label={`${item.name} - ${formatPrice(item.price)}`}
+      aria-label={`${item.name} - ${formatPrice(item.price)}${isAvailable ? '' : ' (Habis)'}`}
     >
       {/* Image — Rasio 4:3 di mobile agar ringkas & hemat tempat */}
-      <div className="card-image-wrapper" style={{ position: 'relative', overflow: 'hidden' }}>
-        <img
-          src={item.image}
-          alt={item.name}
-          loading="lazy"
-          style={{
+      <div className="card-image-wrapper" style={{ position: 'relative', overflow: 'hidden', background: 'var(--color-off-white)' }}>
+        {imageSrc ? (
+          <img
+            src={imageSrc}
+            alt={item.name}
+            loading="lazy"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              transition: 'transform 0.4s ease',
+              filter: isAvailable ? 'none' : 'grayscale(45%)',
+            }}
+            onMouseEnter={e => e.target.style.transform = 'scale(1.06)'}
+            onMouseLeave={e => e.target.style.transform = 'scale(1)'}
+          />
+        ) : (
+          <div style={{
             position: 'absolute',
             inset: 0,
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            transition: 'transform 0.4s ease',
-          }}
-          onMouseEnter={e => e.target.style.transform = 'scale(1.06)'}
-          onMouseLeave={e => e.target.style.transform = 'scale(1)'}
-        />
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'var(--color-warm-grey)',
+          }}>
+            <UtensilsCrossed size={28} />
+          </div>
+        )}
         {/* Accent Dot Kategori */}
         <div style={{
           position: 'absolute',
@@ -60,6 +78,23 @@ export default function MenuCard({ item, onClick }) {
           background: accentColor,
           boxShadow: `0 0 0 2px ${accentColor}33`,
         }} />
+        {!isAvailable && (
+          <span style={{
+            position: 'absolute',
+            top: 8,
+            right: 8,
+            background: 'rgba(43,38,34,0.88)',
+            color: '#fff',
+            fontSize: 10,
+            fontWeight: 700,
+            padding: '3px 8px',
+            borderRadius: 20,
+            letterSpacing: '0.4px',
+            textTransform: 'uppercase',
+          }}>
+            Habis
+          </span>
+        )}
       </div>
 
       {/* Content */}
@@ -108,7 +143,7 @@ export default function MenuCard({ item, onClick }) {
             WebkitBoxOrient: 'vertical',
             overflow: 'hidden',
           }}>
-            {item.descShort}
+            {descShort}
           </p>
         </div>
 
@@ -147,5 +182,5 @@ export default function MenuCard({ item, onClick }) {
 }
 
 export function formatPrice(price) {
-  return `Rp ${price.toLocaleString('id-ID')}`;
+  return `Rp ${Number(price || 0).toLocaleString('id-ID')}`;
 }

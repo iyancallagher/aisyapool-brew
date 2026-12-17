@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
-import { venue } from '../../data/venue';
+import { useSiteSettings, useVisibleSections } from '../../hooks/usePublicContent';
 
 export default function TopBar() {
+  const { settings } = useSiteSettings();
+  const visible = useVisibleSections();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -14,6 +16,15 @@ export default function TopBar() {
 
   const toggleMobileMenu = () => setMobileMenuOpen(!mobileMenuOpen);
   const closeMobileMenu = () => setMobileMenuOpen(false);
+
+  const navItems = [
+    { label: 'Menu', href: '#menu', show: visible.catalog },
+    { label: 'Kolam', href: '#kolam', show: visible.pool },
+    { label: 'Lokasi', href: '#lokasi', show: visible.location },
+    { label: 'Galeri', href: '#galeri', show: visible.gallery },
+  ].filter((item) => item.show);
+
+  const logoSrc = settings.logo_url || '/logo.png';
 
   return (
     <header
@@ -35,8 +46,8 @@ export default function TopBar() {
         {/* Logo Image */}
         <a href="#home" onClick={closeMobileMenu} style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 14 }}>
           <img
-            src="/logo.png"
-            alt={`Logo ${venue.name}`}
+            src={logoSrc}
+            alt={`Logo ${settings.venue_name}`}
             style={{
               width: 46,
               height: 46,
@@ -44,7 +55,7 @@ export default function TopBar() {
               transition: 'transform 0.3s ease',
             }}
           />
-          <span 
+          <span
             className="brand-title"
             style={{
               fontFamily: 'var(--font-display)',
@@ -54,51 +65,55 @@ export default function TopBar() {
               transition: 'color 0.3s ease',
             }}
           >
-            {venue.name}
+            {settings.venue_name}
           </span>
         </a>
 
         {/* Desktop Navigation links */}
-        <nav className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-          {['Menu', 'Kolam', 'Lokasi', 'Galeri'].map((item) => (
-            <a
-              key={item}
-              href={`#${item.toLowerCase()}`}
-              style={{
-                textDecoration: 'none',
-                fontSize: 15,
-                fontWeight: 600,
-                color: scrolled ? 'var(--color-charcoal)' : 'rgba(255,255,255,0.9)',
-                transition: 'color 0.3s ease',
-              }}
-              onMouseEnter={e => e.target.style.color = 'var(--color-terracotta)'}
-              onMouseLeave={e => e.target.style.color = scrolled ? 'var(--color-charcoal)' : 'rgba(255,255,255,0.9)'}
-            >
-              {item}
-            </a>
-          ))}
-        </nav>
+        {navItems.length > 0 && (
+          <nav className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+            {navItems.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                style={{
+                  textDecoration: 'none',
+                  fontSize: 15,
+                  fontWeight: 600,
+                  color: scrolled ? 'var(--color-charcoal)' : 'rgba(255,255,255,0.9)',
+                  transition: 'color 0.3s ease',
+                }}
+                onMouseEnter={e => e.target.style.color = 'var(--color-terracotta)'}
+                onMouseLeave={e => e.target.style.color = scrolled ? 'var(--color-charcoal)' : 'rgba(255,255,255,0.9)'}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        )}
 
         {/* Mobile Hamburger Button */}
-        <button
-          className="mobile-hamburger-btn"
-          onClick={toggleMobileMenu}
-          aria-label="Toggle Navigation"
-          style={{
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            padding: 4,
-            display: 'none',
-            color: scrolled || mobileMenuOpen ? 'var(--color-espresso)' : '#fff',
-          }}
-        >
-          {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
-        </button>
+        {navItems.length > 0 && (
+          <button
+            className="mobile-hamburger-btn"
+            onClick={toggleMobileMenu}
+            aria-label="Toggle Navigation"
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              padding: 4,
+              display: 'none',
+              color: scrolled || mobileMenuOpen ? 'var(--color-espresso)' : '#fff',
+            }}
+          >
+            {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+          </button>
+        )}
       </div>
 
       {/* Mobile Dropdown Menu */}
-      {mobileMenuOpen && (
+      {mobileMenuOpen && navItems.length > 0 && (
         <nav
           className="mobile-dropdown"
           style={{
@@ -120,13 +135,13 @@ export default function TopBar() {
             borderBottom: '1px dashed var(--color-hairline, rgba(0,0,0,0.1))',
             marginBottom: 4,
           }}>
-            {venue.name}
+            {settings.venue_name}
           </div>
 
-          {['Menu', 'Kolam', 'Lokasi', 'Galeri'].map((item) => (
+          {navItems.map((item) => (
             <a
-              key={item}
-              href={`#${item.toLowerCase()}`}
+              key={item.href}
+              href={item.href}
               onClick={closeMobileMenu}
               style={{
                 textDecoration: 'none',
@@ -136,7 +151,7 @@ export default function TopBar() {
                 padding: '6px 0',
               }}
             >
-              {item}
+              {item.label}
             </a>
           ))}
         </nav>
